@@ -97,10 +97,10 @@ footer{padding:22px 12px;background:#555;color:#ddd;text-align:center;font-size:
     <form id="verify-form">
       <label for="serial">Input Product Serial Number</label>
       <input id="serial" name="serial" type="text" required
-             placeholder="Enter 12–20 digit serial number"
-             autocomplete="off" inputmode="numeric"
-             pattern="[0-9]{12,20}" minlength="12" maxlength="20"
-             title="Serial number must contain only digits (0–9), with 12 to 20 digits.">
+             minlength="10" maxlength="20" pattern="[A-Za-z0-9]{10,20}"
+             title="Serial number must be 10 to 20 characters (letters and numbers only)."
+             placeholder="Enter serial number (10–20 characters)"
+             autocomplete="off" autocapitalize="characters">
 
       <div class="serial-image-wrap">
         <img class="serial-image"
@@ -164,11 +164,6 @@ function generateCode() {
 }
 document.getElementById("refresh-code").addEventListener("click", generateCode);
 
-// Allow digits only and limit the serial number to 20 characters.
-serialInput.addEventListener("input", function() {
-  this.value = this.value.replace(/\\D/g, "").slice(0, 20);
-});
-
 form.addEventListener("submit", function(event) {
   event.preventDefault();
   const serial = serialInput.value.trim().toUpperCase();
@@ -177,8 +172,8 @@ form.addEventListener("submit", function(event) {
   message.textContent = "";
   result.classList.remove("show");
 
-  if (!/^[0-9]{12,20}$/.test(serial)) {
-    message.textContent = "Invalid serial number. Enter 12 to 20 digits only (0–9).";
+  if (serial.length < 10 || serial.length > 20 || !/^[A-Z0-9]+$/.test(serial)) {
+    message.textContent = "Serial number must be 10 to 20 characters and contain only letters and numbers.";
     message.className = "message error";
     serialInput.focus();
     return;
