@@ -186,15 +186,43 @@ form.addEventListener("submit", function(event) {
     return;
   }
 
+ // Show loading message
+const submitButton = form.querySelector(".submit");
+
+submitButton.disabled = true;
+submitButton.textContent = "Searching...";
+
+message.textContent = "Please wait, verifying your module information...";
+message.className = "message info";
+
+// Hide previous result
+result.classList.remove("show");
+
+// Wait 5 seconds before showing the result
+setTimeout(function() {
+
   document.getElementById("shown-serial").textContent = serial;
-  document.getElementById("query-date").textContent = new Date().toLocaleString();
+
+  document.getElementById("query-date").textContent =
+    new Date().toLocaleString();
+
   message.textContent = "Record Found.";
   message.className = "message info";
+
   result.classList.add("show");
-  result.scrollIntoView({behavior:"smooth", block:"start"});
+
+  result.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  // Reset button
+  submitButton.disabled = false;
+  submitButton.textContent = "Submit";
+
   generateCode();
-});
-generateCode();
+
+}, 5000);
 </script>
 </body>
 </html>
