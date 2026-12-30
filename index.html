@@ -63,14 +63,18 @@ input:focus{outline:2px solid rgba(197,31,50,.2);border-color:var(--red)}
 .message{display:none;margin-top:18px;padding:13px;border-radius:5px;font-size:14px;line-height:1.5}
 .message.error{display:block;background:#fff0f0;border:1px solid #edcaca;color:#9b2020}
 .message.info{display:block;background:#fff7df;border:1px solid #eadba7;color:#66501c}
-.result{display:none;margin-top:25px;border:1px solid #ddd;border-radius:5px;overflow:hidden;background:#fff}
-.result.show{display:block}
-.result h2{margin:0;padding:20px;text-align:center;color:#a94352;font:700 28px Georgia,serif;border-bottom:1px solid #ddd}
-.result-status{padding:12px;text-align:center;background:#fff5dc;color:#765d22;font-size:13px;font-weight:bold}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-td{padding:13px 14px;border-bottom:1px solid #e5e5e5;font:15px Georgia,serif;overflow-wrap:anywhere}
-td:first-child{width:48%;color:#58635c}
-td:last-child{font-weight:600}
+/* Module Information popup */
+.module-overlay{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:15px;overflow-y:auto}
+.module-overlay.show{display:flex}
+.module-popup{width:100%;max-width:570px;max-height:calc(100vh - 30px);overflow-y:auto;background:#fff;box-shadow:0 5px 25px rgba(0,0,0,.3);border-radius:2px}
+.module-header{height:55px;background:var(--red);display:flex;justify-content:flex-end;align-items:center;padding:0 20px}
+.close-module{background:transparent;border:0;color:#fff;font-size:35px;line-height:1;cursor:pointer}
+.module-content{padding:25px 28px 30px}
+.module-content h2{margin:5px 0 22px;text-align:center;color:#a94352;font:700 30px Georgia,serif}
+.module-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.module-table td{padding:11px 9px;border:1px solid #ededed;text-align:center;font:17px Georgia,serif;color:#444;overflow-wrap:anywhere}
+.module-table td:first-child{width:48%;color:#58635c}
+.module-table td:last-child{width:52%;font-weight:600}
 .warranty{padding:16px 10px;text-align:center;color:#a14e55;font:700 13px Georgia,serif}
 .disclaimer{max-width:825px;margin:18px auto 0;text-align:center;color:#777;font-size:11px;line-height:1.5}
 footer{padding:22px 12px;background:#555;color:#ddd;text-align:center;font-size:11px;line-height:1.6}
@@ -114,7 +118,7 @@ footer{padding:22px 12px;background:#555;color:#ddd;text-align:center;font-size:
         <input id="verification-code" type="text"
                placeholder="Please input the verification code"
                autocomplete="off" required>
-        <div class="code-display" id="code-display" aria-label="Demo verification code"></div>
+        <div class="code-display" id="code-display" aria-label="Verification code"></div>
       </div>
       <button class="refresh" type="button" id="refresh-code">↻ Refresh verification code</button>
 
@@ -123,23 +127,31 @@ footer{padding:22px 12px;background:#555;color:#ddd;text-align:center;font-size:
 
     <div id="message" class="message" role="status" aria-live="polite"></div>
 
-    <section class="result" id="result" aria-live="polite">
-      <h2 style="color: red;">Module Information</h2>
-      <table>
-        <tbody>
-          <tr><td>Serial Number</td><td id="shown-serial"></td></tr>
-          <tr><td>Module Type</td><td>Canadian Solar</td></tr>
-          <tr><td>Power</td><td>585W</td></tr>
-          <tr><td>Module Grade</td><td>A</td></tr>
-          <tr><td>Ship To Country</td><td>Pakistan</td></tr>
-          <tr><td>Importer's Name</td><td>Nizam Energy</td></tr>
-          <tr><td>Date of Production</td><td>12/08/2026</td></tr>
-          <tr><td>Date of Shipment</td><td>23/09/2026</td></tr>
-          <tr><td>Query Date</td><td id="query-date"></td></tr>
-          <tr><td>Query Times</td><td>1</td></tr>
-        </tbody>
-      </table>
-      <div class="warranty">Warranty is effective only in the above Ship To Country.</div>
+    <div class="module-overlay" id="moduleModal" aria-live="polite">
+      <div class="module-popup">
+        <div class="module-header">
+          <button class="close-module" type="button" onclick="closeModuleInfo()" aria-label="Close">×</button>
+        </div>
+        <div class="module-content">
+          <h2>Module Information</h2>
+          <table class="module-table">
+            <tbody>
+              <tr><td>Serial Number</td><td id="shown-serial"></td></tr>
+              <tr><td>Module Type</td><td>Canadian Solar</td></tr>
+              <tr><td>Power</td><td>585W</td></tr>
+              <tr><td>Module Grade</td><td>A</td></tr>
+              <tr><td>Ship To Country</td><td>Pakistan</td></tr>
+              <tr><td>Importer's Name</td><td>Nizam Energy</td></tr>
+              <tr><td>Date of Production</td><td>12/08/2026</td></tr>
+              <tr><td>Date of Shipment</td><td>23/09/2026</td></tr>
+              <tr><td>Query Date</td><td id="query-date"></td></tr>
+              <tr><td>Query Times</td><td>1</td></tr>
+            </tbody>
+          </table>
+          <div class="warranty">Warranty is effective only in the above Ship To Country.</div>
+        </div>
+      </div>
+    </div>
 </main>
 
 <footer>Copyright © Canadian Solar. All rights reserved　苏ICP备15005005号-3　苏公网安备 32050602011277号</footer>
@@ -150,7 +162,7 @@ const serialInput = document.getElementById("serial");
 const codeInput = document.getElementById("verification-code");
 const codeDisplay = document.getElementById("code-display");
 const message = document.getElementById("message");
-const result = document.getElementById("result");
+const result = document.getElementById("moduleModal");
 let currentCode = "";
 
 function generateCode() {
@@ -180,7 +192,7 @@ form.addEventListener("submit", function(event) {
   }
 
   if (enteredCode !== currentCode) {
-    message.textContent = "The demo verification code is incorrect. Please try again.";
+    message.textContent = "The verification code is incorrect. Please try again.";
     message.className = "message error";
     generateCode();
     return;
@@ -211,11 +223,6 @@ setTimeout(function() {
 
   result.classList.add("show");
 
-  result.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-
   // Reset button
   submitButton.disabled = false;
   submitButton.textContent = "Submit";
@@ -224,6 +231,19 @@ setTimeout(function() {
 
 }, 5000);
 });
+
+function closeModuleInfo() {
+  result.classList.remove("show");
+}
+
+result.addEventListener("click", function(event) {
+  if (event.target === result) closeModuleInfo();
+});
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") closeModuleInfo();
+});
+
 generateCode();
 </script>
 </body>
